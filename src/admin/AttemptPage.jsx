@@ -3,13 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { adminDb } from '../lib/supabase';
 import { rpc } from '../lib/rpc';
 import { friendly } from '../lib/errors';
-import { fmtPts, timeOf, wordCount } from '../lib/format';
+import { SECTION_SHORT, fmtPts, timeOf, wordCount } from '../lib/format';
 import { Banner, Button, Card, Spinner } from '../components/ui';
 
 const T2_CRITERIA = [
-  { k: 'lp1', label: 'Ý 1 – Warum schreiben Sie?', opts: [3, 1.5, 0] },
-  { k: 'lp2', label: 'Ý 2 – Bitte: Kulturprogramm', opts: [3, 1.5, 0] },
-  { k: 'lp3', label: 'Ý 3 – Frage: Hoteladressen', opts: [3, 1.5, 0] },
+  { k: 'lp1', label: 'Ý 1', opts: [3, 1.5, 0] },
+  { k: 'lp2', label: 'Ý 2', opts: [3, 1.5, 0] },
+  { k: 'lp3', label: 'Ý 3', opts: [3, 1.5, 0] },
   { k: 'kg', label: 'Anrede, Gruß, cách trình bày', opts: [1, 0.5, 0] },
 ];
 
@@ -24,17 +24,16 @@ export default function AttemptPage() {
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    rpc(adminDb, 'exam_admin_attempt', { p_attempt_id: id }).then((r) => {
-      setD(r);
-      const a = r.attempt;
-      const fields = r.items.filter((i) => i.section === 'schreiben' && i.kind !== 'essay');
-      setT1(a.schreiben_t1_detail || Object.fromEntries(fields.map((f) => [f.id, f.suggest?.ok ? 1 : 0])));
-      setT2(a.schreiben_t2_detail || {});
-      setSprechen(a.sprechen ?? '');
-      setNote(a.teacher_note || '');
-    }).catch((e) => setErr(friendly(e)));
-  }, [id]);
+  const load = () => rpc(adminDb, 'exam_admin_attempt', { p_attempt_id: id }).then((r) => {
+    setD(r);
+    const a = r.attempt;
+    const fields = r.items.filter((i) => i.kind === 'field' || i.kind === 'choice');
+    setT1(a.schreiben_t1_detail || Object.fromEntries(fields.map((f) => [f.id, f.suggest?.ok ? 1 : 0])));
+    setT2(a.schreiben_t2_detail || {});
+    setSprechen(a.sprechen ?? '');
+    setNote(a.teacher_note || '');
+  }).catch((e) => setErr(friendly(e)));
+  useEffect(() => { load(); }, [id]); // eslint-disable-line
 
   const t1Sum = useMemo(() => Object.values(t1).reduce((s, v) => s + Number(v || 0), 0), [t1]);
   const t2Done = T2_CRITERIA.every((c) => t2[c.k] !== undefined);
@@ -43,9 +42,13 @@ export default function AttemptPage() {
   if (!d) return <div className="mx-auto max-w-[1100px] px-6 py-10">{err ? <Banner tone="warn">{err}</Banner> : <Spinner />}</div>;
 
   const a = d.attempt;
+  const sections = d.exam?.sections || ['hoeren', 'lesen', 'schreiben'];
+  const mcSecs = sections.filter((k) => k !== 'schreiben');
+  const scoreOf = (k) => (d.scores?.sections || []).find((x) => x.section === k) || { raw: 0, total: 0, points: 0 };
   const by = (sec) => d.items.filter((i) => i.section === sec);
-  const fields = by('schreiben').filter((i) => i.kind !== 'essay');
-  const essay = by('schreiben').find((i) => i.kind === 'essay');
+  const fields = d.items.filter((i) => i.kind === 'field' || i.kind === 'choice');
+  const essay = d.items.find((i) => i.kind === 'essay');
+  const t1Max = fields.length;
 
   async function saveGrades() {
     setSaving(true); setErr(''); setMsg('');
@@ -60,9 +63,18 @@ export default function AttemptPage() {
     } catch (e) { setErr(friendly(e)); } finally { setSaving(false); }
   }
 
-  const schreiben25 = t2Done ? Math.round(((t1Sum + t2Sum) * 25 / 15) * 10) / 10 : null;
-  const h25 = Math.round(d.hoeren_raw * 25 / 15 * 10) / 10;
-  const l25 = Math.round(d.lesen_raw * 25 / 15 * 10) / 10;
+  async function restore(value) {
+    setErr('');
+    try {
+      await rpc(adminDb, 'exam_admin_restore_essay', { p_attempt_id: a.id, p_block_id: essay.id, p_value: value });
+      setMsg('Đã khôi phục bài viết.');
+      await load();
+    } catch (e) { setErr(friendly(e)); }
+  }
+
+  const schreiben25 = t2Done ? Math.round(((t1Sum + t2Sum) * 25 / (t1Max + 10)) * 10) / 10 : null;
+  const summary = [...mcSecs.map((k) => [SECTION_SHORT[k], scoreOf(k).points]), ['Schreiben', schreiben25], ['Sprechen', sprechen === '' ? null : Number(sprechen)]];
+  const history = (essay?.history || []).filter((h) => h.value !== essay.value);
 
   return (
     <div className="mx-auto max-w-[1100px] px-6 py-8">
@@ -71,11 +83,11 @@ export default function AttemptPage() {
         <div>
           <h1 className="font-display text-3xl font-extrabold text-bblue">{a.full_name}</h1>
           <p className="mt-1 text-sm text-forest-500">
-            {a.status === 'submitted' ? `Đã nộp lúc ${timeOf(a.submitted_at)}${a.submit_reason === 'session_finished' ? ' (tự động khi kết thúc)' : a.submit_reason === 'admin' ? ' (giáo viên thu bài)' : ''}` : 'Chưa nộp bài'}
+            {d.exam?.title} · {a.status === 'submitted' ? `Đã nộp lúc ${timeOf(a.submitted_at)}${a.submit_reason === 'session_finished' ? ' (tự động khi kết thúc)' : a.submit_reason === 'admin' ? ' (giáo viên thu bài)' : ''}` : 'Chưa nộp bài'}
           </p>
         </div>
         <div className="grid grid-cols-4 gap-2 text-center">
-          {[['Hören', h25], ['Lesen', l25], ['Schreiben', schreiben25], ['Sprechen', sprechen === '' ? null : Number(sprechen)]].map(([t, v]) => (
+          {summary.map(([t, v]) => (
             <div key={t} className="rounded-lg border border-line bg-white px-4 py-2">
               <div className="text-xs text-forest-500">{t}</div>
               <div className="font-display text-xl font-bold tabular-nums">{fmtPts(v)}<span className="text-xs font-normal text-forest-500">/25</span></div>
@@ -86,11 +98,11 @@ export default function AttemptPage() {
       {err && <Banner tone="warn" className="mt-4">{err}</Banner>}
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
-        {[['hoeren', 'Hören', d.hoeren_raw], ['lesen', 'Lesen', d.lesen_raw]].map(([sec, label, raw]) => (
+        {mcSecs.map((sec) => (
           <Card key={sec} className="p-5">
             <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-xl font-bold">{label}</h2>
-              <span className="text-sm">{raw}/15 câu đúng</span>
+              <h2 className="font-display text-xl font-bold">{SECTION_SHORT[sec]}</h2>
+              <span className="text-sm">{scoreOf(sec).raw}/{scoreOf(sec).total} câu đúng</span>
             </div>
             <table className="mt-3 w-full text-sm">
               <thead className="text-left text-xs text-forest-500"><tr><th className="py-1">Câu</th><th>Học viên</th><th>Đáp án</th><th /></tr></thead>
@@ -112,7 +124,7 @@ export default function AttemptPage() {
       <Card className="mt-6 p-5">
         <div className="flex items-baseline justify-between">
           <h2 className="font-display text-xl font-bold">Schreiben · Teil 1 <span className="text-sm font-normal text-forest-500">(1 điểm/mục)</span></h2>
-          <span className="font-semibold">{t1Sum}/5</span>
+          <span className="font-semibold">{t1Sum}/{t1Max}</span>
         </div>
         <table className="mt-3 w-full text-sm">
           <thead className="text-left text-xs text-forest-500"><tr><th className="py-1 pr-3">Mục</th><th className="pr-3">Học viên viết</th><th className="pr-3">Đáp án chính thức</th><th className="pr-3">Gợi ý</th><th className="text-right">Cho điểm</th></tr></thead>
@@ -143,21 +155,42 @@ export default function AttemptPage() {
           <h2 className="font-display text-xl font-bold">Schreiben · Teil 2 <span className="text-sm font-normal text-forest-500">(tối đa 10 điểm)</span></h2>
           <span className="font-semibold">{t2Done ? `${fmtPts(t2Sum)}/10` : 'chưa chấm đủ'}</span>
         </div>
+        {d.essay_task && (
+          <div className="mt-2 rounded-lg bg-paper px-4 py-2.5 text-sm text-forest-500">
+            {d.essay_task.map((l, i) => <div key={i}>{l}</div>)}
+          </div>
+        )}
         <div className="mt-3 grid gap-6 md:grid-cols-[1.2fr_1fr]">
           <div>
             <div className="text-xs text-forest-500">{wordCount(essay?.value)} từ · lưu lúc {timeOf(essay?.updated_at)}</div>
             <div className="mt-2 min-h-[160px] whitespace-pre-wrap rounded-lg border border-line bg-paper px-4 py-3 text-[15px] leading-7">
               {essay?.value || <span className="text-forest-300">Học viên chưa viết.</span>}
             </div>
+            {history.length > 0 && (
+              <details className="mt-3 text-sm">
+                <summary className="cursor-pointer font-semibold text-bblue">Các bản trước ({history.length})</summary>
+                <div className="mt-2 space-y-2">
+                  {history.slice(0, 10).map((h, i) => (
+                    <div key={i} className="rounded-lg border border-line px-3 py-2">
+                      <div className="flex items-center justify-between text-xs text-forest-500">
+                        <span>{timeOf(h.saved_at)} · {wordCount(h.value)} từ</span>
+                        <button type="button" className="font-semibold text-bblue hover:underline" onClick={() => restore(h.value)}>Khôi phục bản này</button>
+                      </div>
+                      <div className="mt-1 whitespace-pre-wrap">{h.value}</div>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
           </div>
           <div className="space-y-3">
-            {T2_CRITERIA.map((c) => (
+            {T2_CRITERIA.map((c, i) => (
               <div key={c.k} data-crit={c.k}>
-                <div className="text-sm font-medium">{c.label}</div>
+                <div className="text-sm font-medium">{c.label}{i < 3 && d.essay_task ? ` · ${(d.essay_task.filter((l) => l.startsWith('–'))[i] || '').replace(/^–\s*/, '')}` : ''}</div>
                 <div className="mt-1 inline-flex overflow-hidden rounded-lg border border-line">
-                  {c.opts.map((o, i) => (
+                  {c.opts.map((o, j) => (
                     <button key={o} type="button" onClick={() => setT2({ ...t2, [c.k]: o })}
-                      className={`px-3.5 py-1.5 text-sm font-semibold ${i ? 'border-l border-line' : ''} ${t2[c.k] === o ? 'bg-bblue text-white' : 'bg-white hover:bg-paper'}`}>
+                      className={`px-3.5 py-1.5 text-sm font-semibold ${j ? 'border-l border-line' : ''} ${t2[c.k] === o ? 'bg-bblue text-white' : 'bg-white hover:bg-paper'}`}>
                       {fmtPts(o)}
                     </button>
                   ))}

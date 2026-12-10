@@ -65,7 +65,7 @@ export function useExam(token) {
         const key = `${s.phase}|${s.status}|${s.phase_started_at}`;
         if (key !== loadedKey.current) {
           loadedKey.current = key;
-          if (s.status === 'active' && ['hoeren', 'lesen', 'schreiben'].includes(s.phase)) {
+          if (s.status === 'active' && (s.sections || []).includes(s.phase)) {
             await loadSection();
           } else {
             setSection(null);
@@ -170,7 +170,7 @@ export function useExam(token) {
     const s = await rpc(studentDb, 'exam_state', { p_token: token });
     loadedKey.current = `${s.phase}|${s.status}|${s.phase_started_at}`;
     setState(s);
-    if (s.status === 'active' && ['hoeren', 'lesen', 'schreiben'].includes(s.phase)) await loadSection();
+    if (s.status === 'active' && (s.sections || []).includes(s.phase)) await loadSection();
     else setSection(null);
     window.scrollTo(0, 0);
   }, [attemptId, loadSection]); // eslint-disable-line

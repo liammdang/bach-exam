@@ -3,14 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { adminDb } from '../lib/supabase';
 import { rpc } from '../lib/rpc';
 import { friendly } from '../lib/errors';
-import { PHASE_LABEL, SECTIONS, fmtPts, mmss, timeOf } from '../lib/format';
+import { SECTION_SHORT, fmtPts, mmss, timeOf } from '../lib/format';
 import { Banner, Button, Card, Modal, Spinner } from '../components/ui';
 import { exportCsv, exportXlsx } from './exportResults';
 
-const NEXT = { lobby: 'hoeren', hoeren: 'finished', lesen: 'finished', schreiben: 'finished' };
-const NEXT_LABEL = { lobby: 'Bắt đầu bài thi', hoeren: 'Kết thúc bài thi', lesen: 'Kết thúc bài thi', schreiben: 'Kết thúc bài thi' };
-const STAGE = [['lobby', 'Chờ bắt đầu'], ['hoeren', 'Đang thi'], ['finished', 'Đã kết thúc']];
-const ATT_PHASE = { lobby: 'Phòng chờ', hoeren: 'Hören', lesen: 'Lesen', schreiben: 'Schreiben' };
+const STAGE = [['lobby', 'Chờ bắt đầu'], ['running', 'Đang thi'], ['finished', 'Đã kết thúc']];
+const ATT_PHASE = { lobby: 'Phòng chờ', ...SECTION_SHORT };
 
 export default function SessionPage() {
   const { id } = useParams();
@@ -51,9 +49,13 @@ export default function SessionPage() {
   if (!ov) return <div className="mx-auto max-w-[1280px] px-6 py-10">{err ? <Banner tone="warn">{err}</Banner> : <Spinner />}</div>;
 
   const s = ov.session;
+  const sections = ov.exam?.sections || ['hoeren', 'lesen', 'schreiben'];
+  const first = sections[0];
+  const last = sections[sections.length - 1];
+  const isRunning = sections.includes(s.phase);
   const ends = s.phase_ends_at ? new Date(s.phase_ends_at).getTime() : null;
   const remaining = ends ? ends - (now + offset) : null;
-  const running = ['hoeren', 'lesen', 'schreiben'].includes(s.phase) && remaining > 0;
+  const running = isRunning && remaining > 0;
   const link = `${window.location.origin}/?code=${s.code}`;
 
   async function act(fn, args) {
@@ -61,12 +63,13 @@ export default function SessionPage() {
     try { await rpc(adminDb, fn, args); await load(); } catch (e) { setErr(friendly(e)); } finally { setBusy(false); setConfirm(null); }
   }
   function nextPhase() {
-    const to = NEXT[s.phase];
+    const to = s.phase === 'lobby' ? 'start' : 'finished';
     const active = ov.attempts.filter((a) => a.status === 'active').length;
+    const rest = sections.slice(1).map((k) => SECTION_SHORT[k]).join(' và ');
     const body = to === 'finished'
-      ? `Không bắt buộc: học viên tự nộp, hết giờ Schreiben cũng tự nộp. Bấm Kết thúc sẽ thu ngay ${active} bài chưa nộp.`
-      : 'Đồng hồ Hören bắt đầu chạy cho cả lớp. Nhớ phát audio ngay sau khi bấm. Sau đó học viên tự bấm sang Lesen và Schreiben.';
-    setConfirm({ title: NEXT_LABEL[s.phase] + '?', body, run: () => act('exam_admin_set_phase', { p_session_id: s.id, p_phase: to }) });
+      ? `Không bắt buộc: học viên tự nộp, hết giờ ${SECTION_SHORT[last]} cũng tự nộp. Bấm Kết thúc sẽ thu ngay ${active} bài chưa nộp.`
+      : `Đồng hồ ${SECTION_SHORT[first]} bắt đầu chạy cho cả lớp.${first === 'hoeren' ? ' Nhớ phát audio ngay sau khi bấm.' : ''} Sau đó học viên tự bấm sang ${rest}.`;
+    setConfirm({ title: (to === 'start' ? 'Bắt đầu bài thi' : 'Kết thúc bài thi') + '?', body, run: () => act('exam_admin_set_phase', { p_session_id: s.id, p_phase: to }) });
   }
 
   return (
@@ -75,6 +78,7 @@ export default function SessionPage() {
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-extrabold text-bblue">{s.title}</h1>
+          <div className="mt-1 text-sm text-forest-500">Đề {s.exam_id === 'a11' ? 'A1.1' : 'A1.2'} · {sections.map((k) => SECTION_SHORT[k]).join(' → ')}</div>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
             <span>Mã: <b className="text-base tracking-[0.2em]">{s.code}</b></span>
             <span className="text-forest-300">|</span>
@@ -85,8 +89,8 @@ export default function SessionPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="ghost" onClick={() => exportCsv(s).catch((e) => setErr(friendly(e)))}>Xuất CSV</Button>
-          <Button variant="ghost" onClick={() => exportXlsx(s).catch((e) => setErr(friendly(e)))}>Xuất Excel</Button>
+          <Button variant="ghost" onClick={() => exportCsv(s, ov.exam).catch((e) => setErr(friendly(e)))}>Xuất CSV</Button>
+          <Button variant="ghost" onClick={() => exportXlsx(s, ov.exam).catch((e) => setErr(friendly(e)))}>Xuất Excel</Button>
         </div>
       </div>
       {err && <Banner tone="warn" className="mt-4">{err}</Banner>}
@@ -97,12 +101,12 @@ export default function SessionPage() {
           {STAGE.map(([p, label], i) => (
             <span key={p} className="flex items-center gap-2">
               {i > 0 && <span className="h-px w-4 bg-line" />}
-              <span className={`rounded-full px-3 py-1 text-sm font-semibold ${(p === 'hoeren' ? ['hoeren', 'lesen', 'schreiben'].includes(s.phase) : s.phase === p) ? 'bg-forest text-white' : 'text-forest-300'}`}>{label}</span>
+              <span className={`rounded-full px-3 py-1 text-sm font-semibold ${(p === 'running' ? isRunning : s.phase === p) ? 'bg-forest text-white' : 'text-forest-300'}`}>{label}</span>
             </span>
           ))}
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-3">
-          {running && <span className="text-sm text-forest-500">Hören còn</span>}
+          {running && <span className="text-sm text-forest-500">{SECTION_SHORT[first]} còn</span>}
           {running && (
             <div className={`rounded-lg px-4 py-2 text-2xl font-bold tabular-nums ${remaining <= 0 ? 'bg-paper text-forest-500' : remaining < 120000 ? 'bg-alert-soft text-alert' : 'bg-bblue-50 text-bblue'}`}>
               {remaining <= 0 ? 'Hết giờ' : mmss(remaining)}
@@ -114,7 +118,7 @@ export default function SessionPage() {
             <Button variant="ghost" disabled={busy || remaining <= 0} onClick={() => setConfirm({ title: 'Đóng phần này ngay?', body: 'Học viên không sửa được đáp án của phần này nữa.', run: () => act('exam_admin_adjust_time', { p_session_id: s.id, p_seconds: 0 }) })}>Hết giờ ngay</Button>
           </>}
           {s.phase !== 'finished' && (
-            <Button variant={s.phase === 'lobby' ? 'blue' : 'danger'} disabled={busy} onClick={nextPhase}>{NEXT_LABEL[s.phase]}</Button>
+            <Button variant={s.phase === 'lobby' ? 'blue' : 'danger'} disabled={busy} onClick={nextPhase}>{s.phase === 'lobby' ? 'Bắt đầu bài thi' : 'Kết thúc bài thi'}</Button>
           )}
         </div>
       </Card>
@@ -127,7 +131,7 @@ export default function SessionPage() {
 
       {tab === 'live' ? <LiveTable ov={ov} now={now + offset} onAction={(a, action, label) =>
         setConfirm({ title: label, body: `Học viên: ${a.full_name}`, run: () => act('exam_admin_attempt_action', { p_attempt_id: a.id, p_action: action }) })} />
-        : <Results rows={results} />}
+        : <Results rows={results} sections={sections} />}
 
       <div className="mt-10 flex justify-end">
         <button className="text-sm text-alert hover:underline" onClick={() => setConfirm({ title: 'Xoá buổi thi?', body: 'Toàn bộ bài làm và điểm của buổi này sẽ bị xoá vĩnh viễn.', run: async () => { await act('exam_admin_delete_session', { p_session_id: s.id }); nav('/admin'); } })}>
@@ -145,6 +149,7 @@ export default function SessionPage() {
 
 function LiveTable({ ov, now, onAction }) {
   const t = ov.totals || {};
+  const SECTIONS = (ov.exam?.sections || ['hoeren', 'lesen', 'schreiben']).map((key) => ({ key, label: SECTION_SHORT[key] }));
   if (!ov.attempts.length) {
     return <p className="mt-8 text-forest-500">Chưa có học viên nào vào phòng. Gửi link hoặc mã ở trên cho lớp.</p>;
   }
@@ -164,7 +169,7 @@ function LiveTable({ ov, now, onAction }) {
           {ov.attempts.map((a) => {
             const online = now - new Date(a.last_seen_at).getTime() < 15000;
             const cur = a.phase;
-            const curIdx = a.status === 'submitted' || ov.session.phase === 'finished' ? 3 : SECTIONS.findIndex((x) => x.key === cur);
+            const curIdx = a.status === 'submitted' || ov.session.phase === 'finished' ? SECTIONS.length : SECTIONS.findIndex((x) => x.key === cur);
             const miss = Object.fromEntries(Object.entries(a.missing || {}).filter(([k]) => SECTIONS.findIndex((x) => x.key === k) <= curIdx));
             return (
               <tr key={a.id} className="border-t border-line align-top">
@@ -186,7 +191,7 @@ function LiveTable({ ov, now, onAction }) {
                 {SECTIONS.map((x) => (
                   <td key={x.key} className={`px-4 py-3 tabular-nums ${cur === x.key ? 'font-semibold' : ''}`}>
                     {a.answered?.[x.key] ?? 0}/{t[x.key] ?? '—'}
-                    {x.key !== 'schreiben' && <div className="text-xs text-forest-500">đúng {x.key === 'hoeren' ? a.hoeren_raw : a.lesen_raw}</div>}
+                    {x.key !== 'schreiben' && <div className="text-xs text-forest-500">đúng {a.raw?.[x.key] ?? 0}</div>}
                   </td>
                 ))}
                 <td className="px-4 py-3 text-xs leading-relaxed">
@@ -219,17 +224,17 @@ function LiveTable({ ov, now, onAction }) {
   );
 }
 
-function Results({ rows }) {
+function Results({ rows, sections }) {
   if (!rows) return <div className="mt-8"><Spinner /></div>;
   if (!rows.length) return <p className="mt-8 text-forest-500">Chưa có dữ liệu.</p>;
+  const mcSecs = sections.filter((k) => k !== 'schreiben');
   return (
     <Card className="mt-4 overflow-x-auto">
       <table className="w-full min-w-[900px] text-sm">
         <thead className="bg-paper text-left text-forest-500">
           <tr>
             <th className="px-4 py-3">Học viên</th>
-            <th className="px-4 py-3">Hören /25</th>
-            <th className="px-4 py-3">Lesen /25</th>
+            {mcSecs.map((k) => <th key={k} className="px-4 py-3">{SECTION_SHORT[k]} /25</th>)}
             <th className="px-4 py-3">Schreiben /25</th>
             <th className="px-4 py-3">Sprechen /25</th>
             <th className="px-4 py-3">Tổng /100</th>
@@ -237,21 +242,26 @@ function Results({ rows }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.id} className="border-t border-line">
-              <td className="px-4 py-3 font-semibold">{r.full_name}</td>
-              <td className="px-4 py-3 tabular-nums">{fmtPts(r.hoeren)} <span className="text-xs text-forest-500">({r.hoeren_raw}/15)</span></td>
-              <td className="px-4 py-3 tabular-nums">{fmtPts(r.lesen)} <span className="text-xs text-forest-500">({r.lesen_raw}/15)</span></td>
-              <td className="px-4 py-3 tabular-nums">{r.schreiben === null ? <span className="text-forest-500">chưa chấm</span> : fmtPts(r.schreiben)}</td>
-              <td className="px-4 py-3 tabular-nums">{r.sprechen === null ? <span className="text-forest-500">chưa nhập</span> : fmtPts(r.sprechen)}</td>
-              <td className="px-4 py-3 font-display text-base font-bold tabular-nums">{fmtPts(r.total)}</td>
-              <td className="px-4 py-3 text-right"><Link to={`/admin/bai/${r.id}`} className="font-semibold text-bblue hover:underline">Chấm</Link></td>
-            </tr>
-          ))}
+          {rows.map((r) => {
+            const sc = r.scores || {};
+            return (
+              <tr key={r.id} className="border-t border-line">
+                <td className="px-4 py-3 font-semibold">{r.full_name}</td>
+                {mcSecs.map((k) => {
+                  const x = (sc.sections || []).find((y) => y.section === k) || {};
+                  return <td key={k} className="px-4 py-3 tabular-nums">{fmtPts(x.points)} <span className="text-xs text-forest-500">({x.raw ?? 0}/{x.total ?? 0})</span></td>;
+                })}
+                <td className="px-4 py-3 tabular-nums">{sc.schreiben == null ? <span className="text-forest-500">chưa chấm</span> : fmtPts(sc.schreiben)}</td>
+                <td className="px-4 py-3 tabular-nums">{sc.sprechen == null ? <span className="text-forest-500">chưa nhập</span> : fmtPts(sc.sprechen)}</td>
+                <td className="px-4 py-3 font-display text-base font-bold tabular-nums">{fmtPts(sc.total)}</td>
+                <td className="px-4 py-3 text-right"><Link to={`/admin/bai/${r.id}`} className="font-semibold text-bblue hover:underline">Chấm</Link></td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
       <p className="border-t border-line px-4 py-3 text-xs text-forest-500">
-        Hören, Lesen: số câu đúng × 25/15. Schreiben: (Teil 1 /5 + Teil 2 /10) × 25/15. Tổng chỉ hiện khi đã chấm Schreiben và nhập Sprechen.
+        Phần trắc nghiệm: số câu đúng / số câu × 25. Schreiben: (Teil 1 + Teil 2 /10) / (số ô Teil 1 + 10) × 25. Tổng chỉ hiện khi đã chấm Schreiben và nhập Sprechen.
       </p>
     </Card>
   );

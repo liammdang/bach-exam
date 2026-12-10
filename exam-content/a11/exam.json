@@ -1,0 +1,994 @@
+{
+ "id": "a11",
+ "title": "A1.1 Abschlussprüfung",
+ "sections": [
+  "grammatik",
+  "lesen",
+  "schreiben"
+ ],
+ "durations": {
+  "grammatik": 1200,
+  "lesen": 1200,
+  "schreiben": 1200
+ },
+ "source": "Wortschatz & Grammatik: Fragebogen Bach (22 Fragen, Schritte plus Neu 1, Lektion 1–7). Lesen, Schreiben Teil 1, Sprechen: Goethe-Zertifikat A1: Start Deutsch 1 – Übungssatz 01 (© Goethe-Institut, 6. Auflage 2024), nur Aufgaben im Rahmen A1.1. Schreiben Teil 2: Aufgabe von Bach im Format Start Deutsch 1.",
+ "blocks": [
+  {
+   "id": "A11_G_T",
+   "section": "grammatik",
+   "kind": "teil",
+   "data": {
+    "title": "Wortschatz und Grammatik",
+    "lines": [
+     "Was passt? Kreuzen Sie an: a, b, c oder d."
+    ]
+   }
+  },
+  {
+   "id": "A11_G01",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 1,
+    "prompt": "Guten Tag, ich bin Andreas Meier. Und wie ______ Sie? – Davide Mondini.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "heißt"
+     },
+     {
+      "key": "b",
+      "text": "heißen"
+     },
+     {
+      "key": "c",
+      "text": "bist"
+     },
+     {
+      "key": "d",
+      "text": "heiße"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G02",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 2,
+    "prompt": "Was ______ du? – Polnisch und ein bisschen Englisch.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "sprichst"
+     },
+     {
+      "key": "b",
+      "text": "sprecht"
+     },
+     {
+      "key": "c",
+      "text": "ist"
+     },
+     {
+      "key": "d",
+      "text": "sprechen"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G03",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 3,
+    "prompt": "______ kommen Sie, Herr Erol? – ______ der Türkei.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "Wo … In"
+     },
+     {
+      "key": "b",
+      "text": "Wer … Von"
+     },
+     {
+      "key": "c",
+      "text": "Was … Aus"
+     },
+     {
+      "key": "d",
+      "text": "Woher … Aus"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G04",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 4,
+    "prompt": "______ du Kinder? – Ja, zwei.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "Haben"
+     },
+     {
+      "key": "b",
+      "text": "Hast"
+     },
+     {
+      "key": "c",
+      "text": "Habt"
+     },
+     {
+      "key": "d",
+      "text": "Habe"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G05",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 5,
+    "prompt": "Das ______ meine Schwester und das ______ meine Eltern.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "ist … sind"
+     },
+     {
+      "key": "b",
+      "text": "ist … ist"
+     },
+     {
+      "key": "c",
+      "text": "sind … ist"
+     },
+     {
+      "key": "d",
+      "text": "sind … sind"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G06",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 6,
+    "prompt": "Das sind Claire und Charles. ______ leben in der Schweiz.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "Wir"
+     },
+     {
+      "key": "b",
+      "text": "Sie"
+     },
+     {
+      "key": "c",
+      "text": "Ihr"
+     },
+     {
+      "key": "d",
+      "text": "Er"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G07",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 7,
+    "prompt": "Wo ______ ihr? – In Berlin.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "kommt"
+     },
+     {
+      "key": "b",
+      "text": "habt"
+     },
+     {
+      "key": "c",
+      "text": "sprecht"
+     },
+     {
+      "key": "d",
+      "text": "wohnt"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G08",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 8,
+    "prompt": "Mama, ist das eine Tomate? – Nein. Das ist doch ______ Tomate, das ist eine Orange.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "nicht"
+     },
+     {
+      "key": "b",
+      "text": "nein"
+     },
+     {
+      "key": "c",
+      "text": "keine"
+     },
+     {
+      "key": "d",
+      "text": "nichts"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G09",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 9,
+    "prompt": "Möchten Sie sonst noch etwas? – Ja, ich brauche noch ______ . Was kostet ein Kilo?",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "Apfel"
+     },
+     {
+      "key": "b",
+      "text": "Äpfel"
+     },
+     {
+      "key": "c",
+      "text": "Äpfeln"
+     },
+     {
+      "key": "d",
+      "text": "Apfels"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G10",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 10,
+    "prompt": "Ich hätte gern Tomaten. – Wie viel ______ Sie denn? Ein Kilo?",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "möchte"
+     },
+     {
+      "key": "b",
+      "text": "möchtet"
+     },
+     {
+      "key": "c",
+      "text": "möchtest"
+     },
+     {
+      "key": "d",
+      "text": "möchten"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G11",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 11,
+    "prompt": "Wie gefällt Ihnen das Sofa hier? – Gut, ______ ist sehr schön.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "sie"
+     },
+     {
+      "key": "b",
+      "text": "es"
+     },
+     {
+      "key": "c",
+      "text": "er"
+     },
+     {
+      "key": "d",
+      "text": "ihr"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G12",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 12,
+    "prompt": "Das Wohnzimmer ist sehr klein. – Was? Das Zimmer ist doch ______ klein. Es ist groß!",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "nicht"
+     },
+     {
+      "key": "b",
+      "text": "kein"
+     },
+     {
+      "key": "c",
+      "text": "keine"
+     },
+     {
+      "key": "d",
+      "text": "nichts"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G13",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 13,
+    "prompt": "Ist die Wohnung teuer? – Nein, sie ist sehr ______ .",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "breit"
+     },
+     {
+      "key": "b",
+      "text": "neu"
+     },
+     {
+      "key": "c",
+      "text": "billig"
+     },
+     {
+      "key": "d",
+      "text": "hell"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G14",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 14,
+    "prompt": "Wie spät ist es?",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "fünf nach halb eins"
+     },
+     {
+      "key": "b",
+      "text": "fünf vor halb eins"
+     },
+     {
+      "key": "c",
+      "text": "fünfundzwanzig nach zwölf"
+     },
+     {
+      "key": "d",
+      "text": "fünfunddreißig vor eins"
+     }
+    ],
+    "image": "a11/grammatik/uhr.webp"
+   }
+  },
+  {
+   "id": "A11_G15",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 15,
+    "prompt": "Was machst du gern? – Ich ______ .",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "gern fernsehen"
+     },
+     {
+      "key": "b",
+      "text": "fern gern sehen"
+     },
+     {
+      "key": "c",
+      "text": "sehe fern gern"
+     },
+     {
+      "key": "d",
+      "text": "sehe gern fern"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G16",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 16,
+    "prompt": "Wann ist die Praxis geöffnet? – ______ 8 Uhr ______ 16 Uhr.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "Von … bis"
+     },
+     {
+      "key": "b",
+      "text": "Um … am"
+     },
+     {
+      "key": "c",
+      "text": "Am … um"
+     },
+     {
+      "key": "d",
+      "text": "Bis … von"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G17",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 17,
+    "prompt": "______ du auch so gern Pizza?",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "Esst"
+     },
+     {
+      "key": "b",
+      "text": "Isst"
+     },
+     {
+      "key": "c",
+      "text": "Esse"
+     },
+     {
+      "key": "d",
+      "text": "Essen"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G18",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 18,
+    "prompt": "Hast du ______ Lieblingsfilm? – Ja, Metropolis. Der Film ist super!",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "ein"
+     },
+     {
+      "key": "b",
+      "text": "der"
+     },
+     {
+      "key": "c",
+      "text": "einen"
+     },
+     {
+      "key": "d",
+      "text": "den"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G19",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 19,
+    "prompt": "Entschuldigung, wo ist hier der Fisch? – Tut mir leid, wir haben ______ Fisch.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "kein"
+     },
+     {
+      "key": "b",
+      "text": "nicht"
+     },
+     {
+      "key": "c",
+      "text": "keinen"
+     },
+     {
+      "key": "d",
+      "text": "keine"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G20",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 20,
+    "prompt": "Was ist dein Hobby? – Lesen. ______ auch gern?",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "Hast du"
+     },
+     {
+      "key": "b",
+      "text": "Liest du"
+     },
+     {
+      "key": "c",
+      "text": "Machst du"
+     },
+     {
+      "key": "d",
+      "text": "Möchtest du"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G21",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 21,
+    "prompt": "Hast du den Wein nicht dabei? – ______ Hier ist er.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "Ja"
+     },
+     {
+      "key": "b",
+      "text": "Nicht"
+     },
+     {
+      "key": "c",
+      "text": "Keinen"
+     },
+     {
+      "key": "d",
+      "text": "Doch"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_G22",
+   "section": "grammatik",
+   "kind": "mc",
+   "data": {
+    "num": 22,
+    "prompt": "Mira ist krank. Sie ______ nicht in die Schule gehen.",
+    "layout": "list",
+    "options": [
+     {
+      "key": "a",
+      "text": "könnt"
+     },
+     {
+      "key": "b",
+      "text": "können"
+     },
+     {
+      "key": "c",
+      "text": "kannst"
+     },
+     {
+      "key": "d",
+      "text": "kann"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_L_T1",
+   "section": "lesen",
+   "kind": "teil",
+   "data": {
+    "title": "Teil 1",
+    "lines": [
+     "Lesen Sie die beiden Texte und die Aufgaben 1 bis 3.",
+     "Kreuzen Sie an: Richtig oder Falsch."
+    ]
+   }
+  },
+  {
+   "id": "A11_L_B1",
+   "section": "lesen",
+   "kind": "beispiel",
+   "data": {
+    "num": 0,
+    "type": "rf",
+    "prompt": "Renate ist nächste Woche in Weimar.",
+    "marked": "R"
+   }
+  },
+  {
+   "id": "A11_L_S1",
+   "section": "lesen",
+   "kind": "stimulus",
+   "data": {
+    "image": "a11/lesen/t1_renate.webp",
+    "alt": "E-Mail von Renate an Nora"
+   }
+  },
+  {
+   "id": "A11_L01",
+   "section": "lesen",
+   "kind": "rf",
+   "data": {
+    "num": 1,
+    "prompt": "Sie möchte am Abend mit Nora zusammen essen."
+   }
+  },
+  {
+   "id": "A11_L_S2",
+   "section": "lesen",
+   "kind": "stimulus",
+   "data": {
+    "image": "a11/lesen/t1_sport.webp",
+    "alt": "Brief an die Sportsfreunde"
+   }
+  },
+  {
+   "id": "A11_L02",
+   "section": "lesen",
+   "kind": "rf",
+   "data": {
+    "num": 2,
+    "prompt": "Die Sportsfreunde machen jeden Sommer einen Ausflug."
+   }
+  },
+  {
+   "id": "A11_L03",
+   "section": "lesen",
+   "kind": "rf",
+   "data": {
+    "num": 3,
+    "prompt": "Für die Fahrt und das Essen bezahlt jeder 10 Euro."
+   }
+  },
+  {
+   "id": "A11_L_T2",
+   "section": "lesen",
+   "kind": "teil",
+   "data": {
+    "title": "Teil 2",
+    "lines": [
+     "Lesen Sie die Texte und die Aufgaben 4 bis 6.",
+     "Wo finden Sie Informationen? Kreuzen Sie an: a oder b."
+    ]
+   }
+  },
+  {
+   "id": "A11_L_B2",
+   "section": "lesen",
+   "kind": "beispiel",
+   "data": {
+    "num": 0,
+    "type": "mc",
+    "prompt": "Sie wollen wissen: Regnet es in Deutschland?",
+    "layout": "web",
+    "options": [
+     {
+      "key": "a",
+      "text": "www.openair.de",
+      "image": "a11/lesen/b0a.webp"
+     },
+     {
+      "key": "b",
+      "text": "www.dwd.de",
+      "image": "a11/lesen/b0b.webp"
+     }
+    ],
+    "marked": "b"
+   }
+  },
+  {
+   "id": "A11_L04",
+   "section": "lesen",
+   "kind": "mc",
+   "data": {
+    "num": 4,
+    "prompt": "Sie studieren in Frankfurt und möchten eine Wohnung mieten.",
+    "layout": "web",
+    "options": [
+     {
+      "key": "a",
+      "text": "www.goetheuni-frankfurt.de",
+      "image": "a11/lesen/q4a.webp"
+     },
+     {
+      "key": "b",
+      "text": "www.agentur-spiess.com",
+      "image": "a11/lesen/q4b.webp"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_L05",
+   "section": "lesen",
+   "kind": "mc",
+   "data": {
+    "num": 5,
+    "prompt": "Sie suchen eine Wohnung für Ihren Urlaub.",
+    "layout": "web",
+    "options": [
+     {
+      "key": "a",
+      "text": "www.st.peter-ording.de/mietwohnungen",
+      "image": "a11/lesen/q5a.webp"
+     },
+     {
+      "key": "b",
+      "text": "www.ferienandernordsee.de",
+      "image": "a11/lesen/q5b.webp"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_L06",
+   "section": "lesen",
+   "kind": "mc",
+   "data": {
+    "num": 6,
+    "prompt": "Sie arbeiten in Deutschland. In Ihrer Freizeit möchten Sie Fußball spielen.",
+    "layout": "web",
+    "options": [
+     {
+      "key": "a",
+      "text": "www.goal.de",
+      "image": "a11/lesen/q6a.webp"
+     },
+     {
+      "key": "b",
+      "text": "www.vereinssport.de",
+      "image": "a11/lesen/q6b.webp"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_L_T3",
+   "section": "lesen",
+   "kind": "teil",
+   "data": {
+    "title": "Teil 3",
+    "lines": [
+     "Lesen Sie die Texte und die Aufgaben 7 und 8.",
+     "Kreuzen Sie an: Richtig oder Falsch."
+    ]
+   }
+  },
+  {
+   "id": "A11_L_B3",
+   "section": "lesen",
+   "kind": "beispiel",
+   "data": {
+    "num": 0,
+    "type": "rf",
+    "place": "An der Tür der *Sprachschule*",
+    "image": "a11/lesen/b0_schild.webp",
+    "prompt": "Zum Deutschlernen gehen Sie in die Beethovenstraße 23.",
+    "marked": "R"
+   }
+  },
+  {
+   "id": "A11_L07",
+   "section": "lesen",
+   "kind": "rf",
+   "data": {
+    "num": 7,
+    "place": "Eingang *Restaurant*",
+    "image": "a11/lesen/q7.webp",
+    "prompt": "Am Sonntagmittag können Sie in diesem Restaurant essen."
+   }
+  },
+  {
+   "id": "A11_L08",
+   "section": "lesen",
+   "kind": "rf",
+   "data": {
+    "num": 8,
+    "place": "Im *Kultur-Verein*",
+    "image": "a11/lesen/q8.webp",
+    "prompt": "Man kann diesen Samstagabend einen Film sehen."
+   }
+  },
+  {
+   "id": "A11_S_T1",
+   "section": "schreiben",
+   "kind": "teil",
+   "data": {
+    "title": "Teil 1",
+    "lines": [
+     "Ihre Freundin Yvonne Legrand aus Frankreich, geboren am 17.4.1993 in Lyon, möchte vom 1. bis zum 28. August einen Deutschkurs in Deutschland besuchen.",
+     "Sie hat schon sechs Monate Deutsch gelernt. Sie hat am Vormittag Zeit. In der Schule hat sie Englisch gelernt.",
+     "Helfen Sie Ihrer Freundin und schreiben Sie die vier fehlenden Informationen in das Formular."
+    ]
+   }
+  },
+  {
+   "id": "A11_S_S1",
+   "section": "schreiben",
+   "kind": "stimulus",
+   "data": {
+    "image": "a11/schreiben/formular.webp",
+    "alt": "Formular Sprachenschule LIGA, Anmeldung"
+   }
+  },
+  {
+   "id": "A11_S01",
+   "section": "schreiben",
+   "kind": "field",
+   "data": {
+    "num": 1,
+    "label": "Geburtsort:"
+   }
+  },
+  {
+   "id": "A11_S02",
+   "section": "schreiben",
+   "kind": "field",
+   "data": {
+    "num": 2,
+    "label": "Andere Sprachen:"
+   }
+  },
+  {
+   "id": "A11_S03",
+   "section": "schreiben",
+   "kind": "field",
+   "data": {
+    "num": 3,
+    "label": "Wie lange?"
+   }
+  },
+  {
+   "id": "A11_S04",
+   "section": "schreiben",
+   "kind": "choice",
+   "data": {
+    "num": 4,
+    "label": "Kurszeit:",
+    "options": [
+     {
+      "key": "9-12",
+      "text": "von 9 – 12 Uhr"
+     },
+     {
+      "key": "13-16",
+      "text": "von 13 – 16 Uhr"
+     },
+     {
+      "key": "17-20",
+      "text": "von 17 – 20 Uhr"
+     }
+    ]
+   }
+  },
+  {
+   "id": "A11_S_T2",
+   "section": "schreiben",
+   "kind": "teil",
+   "data": {
+    "title": "Teil 2",
+    "lines": [
+     "Sie haben eine neue Wohnung. Schreiben Sie Ihrem Freund Paul eine E-Mail:",
+     "– Warum schreiben Sie?",
+     "– Beschreiben Sie: Wie ist die Wohnung?",
+     "– Fragen Sie: Hat Paul am Samstag Zeit?",
+     "Schreiben Sie zu jedem Punkt ein bis zwei Sätze (circa 30 Wörter). Schreiben Sie auch eine Anrede und einen Gruß."
+    ]
+   }
+  },
+  {
+   "id": "A11_S05",
+   "section": "schreiben",
+   "kind": "essay",
+   "data": {
+    "num": 5,
+    "label": "Ihr Text (ca. 30 Wörter)"
+   }
+  }
+ ],
+ "answer_key": {
+  "A11_G01": "b",
+  "A11_G02": "a",
+  "A11_G03": "d",
+  "A11_G04": "b",
+  "A11_G05": "a",
+  "A11_G06": "b",
+  "A11_G07": "d",
+  "A11_G08": "c",
+  "A11_G09": "b",
+  "A11_G10": "d",
+  "A11_G11": "b",
+  "A11_G12": "a",
+  "A11_G13": "c",
+  "A11_G14": "b",
+  "A11_G15": "d",
+  "A11_G16": "a",
+  "A11_G17": "b",
+  "A11_G18": "c",
+  "A11_G19": "c",
+  "A11_G20": "b",
+  "A11_G21": "d",
+  "A11_G22": "d",
+  "A11_L01": "R",
+  "A11_L02": "R",
+  "A11_L03": "F",
+  "A11_L04": "a",
+  "A11_L05": "b",
+  "A11_L06": "b",
+  "A11_L07": "R",
+  "A11_L08": "R",
+  "A11_S01": "Lyon",
+  "A11_S02": "Englisch",
+  "A11_S03": "6 Monate / sechs Monate",
+  "A11_S04": "9-12"
+ }
+}

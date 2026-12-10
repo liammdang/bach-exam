@@ -1,9 +1,14 @@
-export const SECTIONS = [
-  { key: 'hoeren', label: 'Hören', vi: 'Nghe' },
-  { key: 'lesen', label: 'Lesen', vi: 'Đọc' },
-  { key: 'schreiben', label: 'Schreiben', vi: 'Viết' },
-];
-export const PHASE_LABEL = { lobby: 'Chờ bắt đầu', hoeren: 'Hören', lesen: 'Lesen', schreiben: 'Schreiben', finished: 'Đã kết thúc' };
+// Tên các phần thi (mỗi đề có danh sách phần riêng, lấy từ server: state.sections / exam.sections)
+export const SECTION_LABEL = { hoeren: 'Hören', grammatik: 'Wortschatz & Grammatik', lesen: 'Lesen', schreiben: 'Schreiben' };
+export const SECTION_SHORT = { hoeren: 'Hören', grammatik: 'Grammatik', lesen: 'Lesen', schreiben: 'Schreiben' };
+export const SECTION_HINT = {
+  hoeren: 'Nghe audio cô phát qua Google Meet/Zoom và chọn đáp án.',
+  grammatik: 'Chọn đáp án đúng cho mỗi chỗ trống.',
+  lesen: 'Đọc kỹ từng văn bản rồi chọn đáp án.',
+  schreiben: 'Viết xong thì bấm "Nộp bài" ở cột bên trái.',
+};
+export const PHASE_LABEL = { lobby: 'Chờ bắt đầu', ...SECTION_SHORT, finished: 'Đã kết thúc' };
+export const sectionsOf = (x) => x?.sections || ['hoeren', 'lesen', 'schreiben'];
 
 export function mmss(ms) {
   const t = Math.max(0, Math.round(ms / 1000));

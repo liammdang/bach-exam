@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { Emph } from './ui';
 import { wordCount } from '../lib/format';
 
@@ -126,6 +127,7 @@ export function Block({ block, value, onChange, images, locked }) {
             <Num n={d.num} />
             <p className="pt-1 text-[15.5px] font-medium">{d.prompt}</p>
           </div>
+          {d.image && <div className="mt-3 md:pl-12"><Img src={images[d.image]} alt="" className="w-40 rounded" /></div>}
           <div className="mt-4 md:pl-12"><McOptions block={block} value={value} onPick={(v) => onChange(block.id, v)} images={images} disabled={locked} /></div>
         </section>
       );
@@ -169,22 +171,50 @@ export function Block({ block, value, onChange, images, locked }) {
           </div>
         </section>
       );
-    case 'essay': {
-      const wc = wordCount(value);
-      return (
-        <section {...anchor} className="scroll-mt-28 rounded-xl border border-line bg-white p-5">
-          <div className="flex items-center justify-between">
-            <label htmlFor={`in-${block.id}`} className="text-[15px] font-medium">{d.label}</label>
-            <span className={`text-sm ${wc >= 25 ? 'text-forest' : 'text-forest-500'}`}>{wc} Wörter</span>
-          </div>
-          <textarea id={`in-${block.id}`} disabled={locked} value={value || ''} maxLength={2500} spellCheck={false} rows={12}
-            onChange={(e) => onChange(block.id, e.target.value, true)}
-            className="mt-3 w-full resize-y rounded-lg border border-line px-4 py-3 text-[15.5px] leading-7 outline-none focus:border-bblue focus:ring-2 focus:ring-bblue/15 disabled:bg-paper"
-            placeholder="Schreiben Sie hier …" />
-        </section>
-      );
-    }
+    case 'essay':
+      return <Essay block={block} value={value} onChange={onChange} locked={locked} anchor={anchor} />;
     default:
       return null;
   }
+}
+
+// Ô viết bài. Nếu bài đang dài bỗng bị xoá gần hết (vd. lỡ bấm Ctrl+A rồi gõ), hiện nút khôi phục.
+function Essay({ block, value, onChange, locked, anchor }) {
+  const d = block.data;
+  const wc = wordCount(value);
+  const backup = useRef('');
+  const [lost, setLost] = useState('');
+  function change(e) {
+    const next = e.target.value;
+    const prev = value || '';
+    if (prev.trim().length >= 40 && next.trim().length < prev.trim().length * 0.5) {
+      backup.current = prev;
+      setLost(prev);
+    } else if (lost && next.trim().length >= lost.trim().length * 0.8) {
+      setLost('');
+    }
+    onChange(block.id, next, true);
+  }
+  function restore() {
+    onChange(block.id, backup.current, true);
+    setLost('');
+  }
+  return (
+    <section {...anchor} className="scroll-mt-28 rounded-xl border border-line bg-white p-5">
+      <div className="flex items-center justify-between">
+        <label htmlFor={`in-${block.id}`} className="text-[15px] font-medium">{d.label}</label>
+        <span className={`text-sm ${wc >= 25 ? 'text-forest' : 'text-forest-500'}`}>{wc} Wörter</span>
+      </div>
+      {lost && !locked && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-alert/30 bg-alert-soft px-4 py-2.5 text-sm text-alert">
+          <span>Bạn vừa xoá phần lớn bài viết ({wordCount(lost)} từ). Nếu lỡ tay, bấm khôi phục.</span>
+          <button type="button" onClick={restore} className="rounded-md bg-white px-3 py-1.5 font-semibold text-forest shadow-sm hover:bg-paper">Khôi phục bài cũ</button>
+        </div>
+      )}
+      <textarea id={`in-${block.id}`} disabled={locked} value={value || ''} maxLength={2500} spellCheck={false} rows={12}
+        onChange={change}
+        className="mt-3 w-full resize-y rounded-lg border border-line px-4 py-3 text-[15.5px] leading-7 outline-none focus:border-bblue focus:ring-2 focus:ring-bblue/15 disabled:bg-paper"
+        placeholder="Schreiben Sie hier …" />
+    </section>
+  );
 }

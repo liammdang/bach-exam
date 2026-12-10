@@ -45,20 +45,20 @@ export default function StartPage() {
         <div className="mt-10 grid flex-1 items-start gap-10 md:grid-cols-[1.1fr_1fr]">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-forest-500">Kiểm tra cuối khoá · Schritte plus Neu</p>
-            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-bblue md:text-5xl">A1.2 Abschlussprüfung</h1>
+            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-bblue md:text-5xl">Abschlussprüfung</h1>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-forest">
-              Bài kiểm tra theo dạng đề Start Deutsch 1, gồm ba phần làm trên máy. Phần Sprechen cô sẽ kiểm tra riêng.
+              Bài kiểm tra cuối khoá gồm ba phần làm trên máy, theo dạng đề Start Deutsch 1. Phần Sprechen cô sẽ kiểm tra riêng.
             </p>
             <ol className="mt-8 space-y-3 text-sm">
               {[
-                ['Hören', '20 phút', 'Cô phát audio qua Google Meet/Zoom, bạn chọn đáp án trên web.'],
-                ['Lesen', '25 phút', 'Đọc đoạn văn, quảng cáo, biển báo và chọn đáp án.'],
-                ['Schreiben', '15 phút', 'Điền biểu mẫu và viết email khoảng 30 từ.'],
-              ].map(([t, d, x], i) => (
+                ['Vào phòng thi', 'Nhập họ tên và mã bài thi cô gửi, rồi chờ cô bấm bắt đầu.'],
+                ['Làm từng phần', 'Mỗi phần có đồng hồ riêng. Làm xong thì tự bấm sang phần tiếp theo, hết giờ trang cũng tự chuyển.'],
+                ['Nộp bài', 'Ở phần cuối, làm xong thì bấm Nộp bài. Hết giờ phần cuối, bài tự nộp.'],
+              ].map(([t, x], i) => (
                 <li key={t} className="flex gap-4 rounded-lg border border-line bg-white px-4 py-3">
                   <span className="w-6 font-display text-xl font-bold text-bblue">{i + 1}</span>
                   <div>
-                    <div className="font-semibold">{t} <span className="font-normal text-forest-500">· {d}</span></div>
+                    <div className="font-semibold">{t}</div>
                     <div className="text-forest-500">{x}</div>
                   </div>
                 </li>
@@ -86,8 +86,8 @@ export default function StartPage() {
             />
             <ul className="mt-5 space-y-1.5 text-[13px] leading-relaxed text-forest-500">
               <li>· Đáp án tự lưu sau mỗi lần chọn, tải lại trang không mất bài.</li>
-              <li>· Thời gian từng phần do cô điều khiển, cả lớp làm cùng lúc.</li>
-              <li>· Bấm "Nộp bài" ở phần Schreiben. Nộp rồi thì không sửa được.</li>
+              <li>· Đã sang phần sau thì không quay lại phần trước được.</li>
+              <li>· Bấm "Nộp bài" ở phần cuối cùng. Nộp rồi thì không sửa được.</li>
             </ul>
             {err && <Banner tone="warn" className="mt-4">{err}</Banner>}
             <Button type="submit" disabled={busy} className="mt-6 w-full py-3 text-base">
