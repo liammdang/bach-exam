@@ -14,20 +14,22 @@ export default function ExamPage() {
   return <Exam token={saved.token} />;
 }
 
-function Stepper({ phase, sections }) {
-  const idx = sections.indexOf(phase);
+function Stepper({ phase, sections, progress, onGo, busy }) {
   const doneAll = phase === 'finished';
   return (
     <ol className="hidden items-center gap-1 md:flex">
       {sections.map((key, i) => {
-        const active = i === idx;
-        const done = doneAll || (idx > -1 && i < idx);
+        const active = key === phase;
+        const p = progress?.[key];
+        const full = p && p.total > 0 && p.answered >= p.total;
         return (
           <li key={key} className="flex items-center gap-1">
             {i > 0 && <span className="mx-1 h-px w-6 bg-line" />}
-            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${active ? 'bg-forest text-white' : done ? 'bg-lime-soft text-forest' : 'text-forest-300'}`}>
-              {done && !active ? '✓ ' : ''}{SECTION_SHORT[key]}
-            </span>
+            <button type="button" disabled={!onGo || active || busy || doneAll} onClick={() => onGo(key)}
+              title={active ? 'Phần đang làm' : `Chuyển sang phần ${SECTION_SHORT[key]}`}
+              className={`rounded-full px-3 py-1 text-sm font-semibold transition ${active ? 'bg-forest text-white' : full ? 'bg-lime-soft text-forest hover:bg-lime' : 'text-forest-500 hover:bg-paper hover:text-forest'} disabled:cursor-default`}>
+              {full && !active ? '✓ ' : ''}{SECTION_SHORT[key]}
+            </button>
           </li>
         );
       })}
@@ -41,7 +43,7 @@ function Timer({ remaining, open }) {
   const over = remaining <= 0 || !open;
   return (
     <div className={`rounded-lg px-3.5 py-1.5 text-lg font-bold tabular-nums ${over ? 'bg-paper text-forest-500' : low ? 'bg-alert-soft text-alert' : 'bg-bblue-50 text-bblue'}`}
-      title="Thời gian còn lại của phần này">
+      title="Thời gian còn lại của cả bài">
       {over ? 'Hết giờ' : mmss(remaining)}
     </div>
   );
@@ -60,9 +62,8 @@ function Exam({ token }) {
   const ex = useExam(token);
   const { state, section, answers, images, locked } = ex;
   const [confirm, setConfirm] = useState(false);
-  const [confirmNext, setConfirmNext] = useState(false);
-  const [nextBusy, setNextBusy] = useState(false);
-  const [nextErr, setNextErr] = useState('');
+  const [navBusy, setNavBusy] = useState(false);
+  const [navErr, setNavErr] = useState('');
   const [submitErr, setSubmitErr] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -74,16 +75,16 @@ function Exam({ token }) {
     document.getElementById(`q-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  async function doNext() {
-    setNextBusy(true);
-    setNextErr('');
+  async function go(sec) {
+    if (navBusy) return;
+    setNavBusy(true);
+    setNavErr('');
     try {
-      await ex.next();
-      setConfirmNext(false);
+      await ex.goto(sec);
     } catch (e) {
-      setNextErr(friendly(e));
+      setNavErr(friendly(e));
     } finally {
-      setNextBusy(false);
+      setNavBusy(false);
     }
   }
 
@@ -113,6 +114,10 @@ function Exam({ token }) {
   if (!state) return <Shell><Center><Spinner label="Đang kết nối phòng thi…" /></Center></Shell>;
   const secs = state.sections || ['hoeren', 'lesen', 'schreiben'];
   const lastSec = secs[secs.length - 1];
+  // tiến độ từng phần: server + phần đang mở tính theo máy (kể cả đáp án chưa gửi)
+  const progressLive = { ...(state.progress || {}) };
+  if (section && secs.includes(state.phase)) progressLive[state.phase] = { answered: answeredCount, total: scored.length };
+  const missAll = secs.map((k) => [k, (progressLive[k]?.total || 0) - (progressLive[k]?.answered || 0)]).filter(([, n]) => n > 0);
 
   const header = (
     <header className="sticky top-0 z-30 border-b border-line bg-white">
@@ -122,7 +127,7 @@ function Exam({ token }) {
           <span className="hidden h-6 w-px bg-line lg:block" />
           <span className="hidden font-display text-[15px] font-bold text-forest lg:block">{state.title}</span>
         </div>
-        <Stepper phase={state.phase} sections={secs} />
+        <Stepper phase={state.phase} sections={secs} progress={progressLive} onGo={state.status === 'active' && secs.includes(state.phase) && !locked ? go : null} busy={navBusy} />
         <div className="flex items-center gap-3">
           <span className="hidden text-sm text-forest-500 sm:block">{state.name}</span>
           {state.status === 'active' && secs.includes(state.phase) && <Timer remaining={ex.remaining} open={state.phase_open} />}
@@ -166,6 +171,7 @@ function Exam({ token }) {
 
   const sec = { key: state.phase, label: SECTION_LABEL[state.phase] };
   const nk = secs[secs.indexOf(state.phase) + 1];
+  const pk = secs[secs.indexOf(state.phase) - 1];
   const nextSec = nk ? { key: nk, label: SECTION_SHORT[nk] } : null;
   const timeUp = locked;
 
@@ -206,11 +212,15 @@ function Exam({ token }) {
               <SaveStatus save={ex.save} online={ex.online} pendingCount={ex.pendingCount} />
             </div>
           </div>
-          {state.phase === lastSec ? (
-            <Button variant="blue" className="mt-4 w-full py-3" onClick={() => setConfirm(true)}>Nộp bài</Button>
-          ) : (
-            <Button variant="primary" className="mt-4 w-full py-3" onClick={() => setConfirmNext(true)}>Sang phần {nextSec?.label} →</Button>
+          {nextSec && (
+            <Button variant="primary" className="mt-4 w-full py-3" disabled={navBusy || timeUp} onClick={() => go(nk)}>Sang phần {nextSec.label} →</Button>
           )}
+          {pk && (
+            <Button variant="ghost" className="mt-2 w-full py-2.5" disabled={navBusy || timeUp} onClick={() => go(pk)}>← Quay lại phần {SECTION_SHORT[pk]}</Button>
+          )}
+          <Button variant="blue" className={`${nextSec ? 'mt-2' : 'mt-4'} w-full py-3`} disabled={timeUp} onClick={() => setConfirm(true)}>Nộp bài</Button>
+          {navErr && <Banner tone="warn" className="mt-3">{navErr}</Banner>}
+          <p className="mt-3 text-xs leading-relaxed text-forest-500">Đồng hồ tính chung cho cả bài. Bạn có thể chuyển qua lại giữa các phần bất cứ lúc nào.</p>
         </aside>
 
         <main className="min-w-0 space-y-4 pb-24">
@@ -224,8 +234,7 @@ function Exam({ token }) {
           </div>
           {timeUp && (
             <Banner tone="info">
-              Phần {sec?.label} đã hết giờ, đáp án đã được ghi nhận.
-              {state.phase === lastSec ? ' Bài sẽ được nộp tự động.' : ' Trang sẽ tự chuyển sang phần tiếp theo.'}
+              Đã hết giờ làm bài, đáp án đã được ghi nhận. Bài sẽ được nộp tự động.
             </Banner>
           )}
           {!section ? (
@@ -239,26 +248,14 @@ function Exam({ token }) {
         </main>
       </div>
 
-      <Modal open={confirmNext} title={`Sang phần ${nextSec?.label}?`} onClose={() => !nextBusy && setConfirmNext(false)}
-        actions={<>
-          <Button variant="ghost" disabled={nextBusy} onClick={() => setConfirmNext(false)}>Làm tiếp</Button>
-          <Button variant="primary" disabled={nextBusy} onClick={doNext}>{nextBusy ? 'Đang chuyển…' : `Sang phần ${nextSec?.label}`}</Button>
-        </>}>
-        {missing.length > 0
-          ? <p>Phần {sec?.label} còn <b>{missing.length}</b> câu chưa làm ({missing.map((m) => m.data.num).join(', ')}).</p>
-          : <p>Bạn đã làm đủ các câu của phần {sec?.label}.</p>}
-        <p className="mt-2">Sau khi chuyển, bạn sẽ không quay lại phần {sec?.label} được nữa.</p>
-        {nextErr && <Banner tone="warn" className="mt-3">{nextErr}</Banner>}
-      </Modal>
-
       <Modal open={confirm} title="Nộp bài?" onClose={() => !submitting && setConfirm(false)}
         actions={<>
           <Button variant="ghost" disabled={submitting} onClick={() => setConfirm(false)}>Làm tiếp</Button>
           <Button variant="blue" disabled={submitting} onClick={doSubmit}>{submitting ? 'Đang nộp…' : 'Nộp bài'}</Button>
         </>}>
-        {missing.length > 0
-          ? <p>Phần {sec?.label} còn <b>{missing.length}</b> mục chưa làm ({missing.map((m) => m.data.num).join(', ')}).</p>
-          : <p>Bạn đã làm đủ các mục của phần {sec?.label}.</p>}
+        {missAll.length > 0
+          ? <p>Bài còn câu chưa làm: {missAll.map(([k, n]) => <span key={k} className="mr-2 inline-block"><b>{SECTION_SHORT[k]}</b> {n} câu</span>)}</p>
+          : <p>Bạn đã làm đủ tất cả các phần.</p>}
         <p className="mt-2">Sau khi nộp, bạn sẽ không sửa được bài nữa.</p>
         {submitErr && <Banner tone="warn" className="mt-3">{submitErr}</Banner>}
       </Modal>

@@ -98,6 +98,7 @@ export default function SessionsPage() {
               </div>
             ))}
           </div>
+          <p className="mt-2 text-xs text-forest-500">Tổng thời gian cả bài: <b>{Object.values(form.dur).reduce((t, v) => t + (Number(v) || 0), 0)} phút</b>, một đồng hồ chung. Học viên chuyển qua lại giữa các phần thoải mái.</p>
           <label className="mt-3 block text-sm font-medium">Số học viên tối đa</label>
           <input type="number" min={1} max={60} className={input} {...f('max')} />
           <Button type="submit" disabled={busy || !form.exam} className="mt-5 w-full">{busy ? 'Đang tạo…' : 'Tạo buổi thi'}</Button>

@@ -39,10 +39,7 @@ export function useExam(token) {
       setSection(null);
       return;
     }
-    const ids = new Set(res.blocks.filter((b) => b.scored).map((b) => b.id));
-    // Đáp án chờ gửi của phần trước (nếu có) không còn gửi được nữa
-    for (const k of Object.keys(pending.current)) if (!ids.has(k)) delete pending.current[k];
-    savePending(attemptId, pending.current);
+    // đáp án chờ gửi của phần khác vẫn giữ lại để gửi tiếp (được chuyển qua lại giữa các phần)
     setAnswers({ ...res.responses, ...pending.current });
     setSection({ section: res.section, blocks: res.blocks });
     setImages(res.images || {});
@@ -175,10 +172,30 @@ export function useExam(token) {
     window.scrollTo(0, 0);
   }, [attemptId, loadSection]); // eslint-disable-line
 
+  // chuyển sang phần bất kỳ (đồng hồ chung không đổi)
+  const goto = useCallback(async (sec) => {
+    clearTimeout(flushTimer.current);
+    if (Object.keys(pending.current).length) {
+      const snapshot = { ...pending.current };
+      try {
+        await rpc(studentDb, 'exam_save', { p_token: token, p_values: snapshot }, { retries: 2 });
+        for (const [k, v] of Object.entries(snapshot)) if (pending.current[k] === v) delete pending.current[k];
+        savePending(attemptId, pending.current);
+      } catch { /* giữ lại trên máy, gửi tiếp sau */ }
+    }
+    await rpc(studentDb, 'exam_goto', { p_token: token, p_section: sec }, { retries: 3 });
+    const s = await rpc(studentDb, 'exam_state', { p_token: token });
+    loadedKey.current = `${s.phase}|${s.status}|${s.phase_started_at}`;
+    setState(s);
+    if (s.status === 'active' && (s.sections || []).includes(s.phase)) await loadSection();
+    else setSection(null);
+    window.scrollTo(0, 0);
+  }, [attemptId, loadSection]); // eslint-disable-line
+
   const endsAt = state?.phase_ends_at ? new Date(state.phase_ends_at).getTime() : null;
   const remaining = endsAt ? endsAt - (now + offset) : null;
   const locked = !state || state.status !== 'active' || !endsAt || remaining <= 0;
   const pendingCount = Object.keys(pending.current).length;
 
-  return { state, section, answers, images, save, online, fatal, remaining, locked, pendingCount, setAnswer, submit, next, flushNow: flush };
+  return { state, section, answers, images, save, online, fatal, remaining, locked, pendingCount, setAnswer, submit, next, goto, flushNow: flush };
 }

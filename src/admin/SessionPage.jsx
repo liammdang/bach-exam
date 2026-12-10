@@ -53,6 +53,7 @@ export default function SessionPage() {
   const first = sections[0];
   const last = sections[sections.length - 1];
   const isRunning = sections.includes(s.phase);
+  const total = sections.reduce((t, k) => t + (s[`dur_${k}`] || 0), 0);
   const ends = s.phase_ends_at ? new Date(s.phase_ends_at).getTime() : null;
   const remaining = ends ? ends - (now + offset) : null;
   const running = isRunning && remaining > 0;
@@ -65,10 +66,9 @@ export default function SessionPage() {
   function nextPhase() {
     const to = s.phase === 'lobby' ? 'start' : 'finished';
     const active = ov.attempts.filter((a) => a.status === 'active').length;
-    const rest = sections.slice(1).map((k) => SECTION_SHORT[k]).join(' và ');
     const body = to === 'finished'
-      ? `Không bắt buộc: học viên tự nộp, hết giờ ${SECTION_SHORT[last]} cũng tự nộp. Bấm Kết thúc sẽ thu ngay ${active} bài chưa nộp.`
-      : `Đồng hồ ${SECTION_SHORT[first]} bắt đầu chạy cho cả lớp.${first === 'hoeren' ? ' Nhớ phát audio ngay sau khi bấm.' : ''} Sau đó học viên tự bấm sang ${rest}.`;
+      ? `Không bắt buộc: học viên tự nộp, hết giờ bài cũng tự nộp. Bấm Kết thúc sẽ thu ngay ${active} bài chưa nộp.`
+      : `Đồng hồ ${Math.round(total / 60)} phút cho cả bài bắt đầu chạy.${first === 'hoeren' ? ' Nhớ phát audio Hören ngay sau khi bấm.' : ''} Học viên tự chuyển qua lại giữa ${sections.map((k) => SECTION_SHORT[k]).join(', ')}.`;
     setConfirm({ title: (to === 'start' ? 'Bắt đầu bài thi' : 'Kết thúc bài thi') + '?', body, run: () => act('exam_admin_set_phase', { p_session_id: s.id, p_phase: to }) });
   }
 
@@ -78,7 +78,7 @@ export default function SessionPage() {
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-extrabold text-bblue">{s.title}</h1>
-          <div className="mt-1 text-sm text-forest-500">Đề {s.exam_id === 'a11' ? 'A1.1' : 'A1.2'} · {sections.map((k) => SECTION_SHORT[k]).join(' → ')}</div>
+          <div className="mt-1 text-sm text-forest-500">Đề {s.exam_id === 'a11' ? 'A1.1' : 'A1.2'} · {sections.map((k) => SECTION_SHORT[k]).join(' · ')} · {Math.round(total / 60)} phút</div>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
             <span>Mã: <b className="text-base tracking-[0.2em]">{s.code}</b></span>
             <span className="text-forest-300">|</span>
@@ -106,7 +106,7 @@ export default function SessionPage() {
           ))}
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-3">
-          {running && <span className="text-sm text-forest-500">{SECTION_SHORT[first]} còn</span>}
+          {running && <span className="text-sm text-forest-500">Cả bài còn</span>}
           {running && (
             <div className={`rounded-lg px-4 py-2 text-2xl font-bold tabular-nums ${remaining <= 0 ? 'bg-paper text-forest-500' : remaining < 120000 ? 'bg-alert-soft text-alert' : 'bg-bblue-50 text-bblue'}`}>
               {remaining <= 0 ? 'Hết giờ' : mmss(remaining)}
@@ -115,7 +115,7 @@ export default function SessionPage() {
           {running && <>
             <Button variant="ghost" disabled={busy} onClick={() => act('exam_admin_adjust_time', { p_session_id: s.id, p_seconds: 60 })}>+1 phút</Button>
             <Button variant="ghost" disabled={busy} onClick={() => act('exam_admin_adjust_time', { p_session_id: s.id, p_seconds: 300 })}>+5 phút</Button>
-            <Button variant="ghost" disabled={busy || remaining <= 0} onClick={() => setConfirm({ title: 'Đóng phần này ngay?', body: 'Học viên không sửa được đáp án của phần này nữa.', run: () => act('exam_admin_adjust_time', { p_session_id: s.id, p_seconds: 0 }) })}>Hết giờ ngay</Button>
+            <Button variant="ghost" disabled={busy || remaining <= 0} onClick={() => setConfirm({ title: 'Hết giờ ngay?', body: 'Sau 20 giây, bài của mọi học viên chưa nộp sẽ được nộp tự động.', run: () => act('exam_admin_adjust_time', { p_session_id: s.id, p_seconds: 0 }) })}>Hết giờ ngay</Button>
           </>}
           {s.phase !== 'finished' && (
             <Button variant={s.phase === 'lobby' ? 'blue' : 'danger'} disabled={busy} onClick={nextPhase}>{s.phase === 'lobby' ? 'Bắt đầu bài thi' : 'Kết thúc bài thi'}</Button>
@@ -169,7 +169,7 @@ function LiveTable({ ov, now, onAction }) {
           {ov.attempts.map((a) => {
             const online = now - new Date(a.last_seen_at).getTime() < 15000;
             const cur = a.phase;
-            const curIdx = a.status === 'submitted' || ov.session.phase === 'finished' ? SECTIONS.length : SECTIONS.findIndex((x) => x.key === cur);
+            const curIdx = SECTIONS.length; // được chuyển qua lại nên hiện câu trống của mọi phần
             const miss = Object.fromEntries(Object.entries(a.missing || {}).filter(([k]) => SECTIONS.findIndex((x) => x.key === k) <= curIdx));
             return (
               <tr key={a.id} className="border-t border-line align-top">

@@ -52,8 +52,8 @@ export default function StartPage() {
             <ol className="mt-8 space-y-3 text-sm">
               {[
                 ['Vào phòng thi', 'Nhập họ tên và mã bài thi cô gửi, rồi chờ cô bấm bắt đầu.'],
-                ['Làm từng phần', 'Mỗi phần có đồng hồ riêng. Làm xong thì tự bấm sang phần tiếp theo, hết giờ trang cũng tự chuyển.'],
-                ['Nộp bài', 'Ở phần cuối, làm xong thì bấm Nộp bài. Hết giờ phần cuối, bài tự nộp.'],
+                ['Làm bài', 'Cả bài có một đồng hồ chung. Bạn chuyển qua lại giữa các phần thoải mái.'],
+                ['Nộp bài', 'Làm xong thì bấm Nộp bài. Hết giờ thì bài tự nộp.'],
               ].map(([t, x], i) => (
                 <li key={t} className="flex gap-4 rounded-lg border border-line bg-white px-4 py-3">
                   <span className="w-6 font-display text-xl font-bold text-bblue">{i + 1}</span>
@@ -86,8 +86,8 @@ export default function StartPage() {
             />
             <ul className="mt-5 space-y-1.5 text-[13px] leading-relaxed text-forest-500">
               <li>· Đáp án tự lưu sau mỗi lần chọn, tải lại trang không mất bài.</li>
-              <li>· Đã sang phần sau thì không quay lại phần trước được.</li>
-              <li>· Bấm "Nộp bài" ở phần cuối cùng. Nộp rồi thì không sửa được.</li>
+              <li>· Chuyển qua lại giữa các phần lúc nào cũng được, đáp án không mất.</li>
+              <li>· Nộp rồi thì không sửa được nữa.</li>
             </ul>
             {err && <Banner tone="warn" className="mt-4">{err}</Banner>}
             <Button type="submit" disabled={busy} className="mt-6 w-full py-3 text-base">
